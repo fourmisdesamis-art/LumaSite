@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Azur — Bientôt disponible</title>
+    <title>Demandes — Azur</title>
     <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/style.css">
@@ -11,20 +11,48 @@
 </head>
 <body>
     <div class="bg-image"></div>
+    <div class="bg-shapes" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
     <div id="navbar-placeholder"></div>
 
     <main class="azur-page">
-        <div class="azur-card" style="max-width:640px;margin:0 auto;text-align:center;padding:40px 28px;">
-            <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:10px;">Bientôt disponible</h2>
-            <p style="font-size:0.92rem;color:#475569;line-height:1.65;">
-                Cette section sera connectée prochainement à l’API du serveur Azur.
-            </p>
-            <a href="/serveurs/azur/" class="azur-link-btn" style="margin-top:18px;display:inline-flex;">
-                Retour à la présentation
-            </a>
+        <div class="azur-layout">
+            <aside class="azur-side">
+                <div class="side-group">
+                    <span class="side-title">Serveur Azur</span>
+                    <a class="side-link" href="/serveurs/azur/">Présentation</a>
+                    <a class="side-link" href="/serveurs/azur/equipe/">L’équipe Azur</a>
+                    <a class="side-link active" href="/serveurs/azur/demandes/">Demandes</a>
+                </div>
+            </aside>
+
+            <section class="azur-content">
+                <h2 class="azur-welcome">Demandes</h2>
+
+                <div class="azur-card">
+                    <h3>Créer une demande</h3>
+                    <div class="form-col">
+                        <select id="requestCategorySelect"></select>
+                        <select id="requestTypeSelect"></select>
+                        <textarea id="requestMessage" rows="3" placeholder="Explique ta demande..."></textarea>
+                        <button class="btn-blue-solid" id="createRequestBtn" type="button">Envoyer la demande</button>
+                        <p class="save-msg" id="requestMsg"></p>
+                    </div>
+                </div>
+
+                <div class="azur-card">
+                    <h3>Mes demandes</h3>
+                    <div id="myRequestsList">
+                        <p class="azur-empty">Chargement...</p>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
     <script type="module" src="/assets/js/navbar.js?v=12"></script>
+    <script type="module" src="/assets/js/serveur-azur-demandes.js?v=1"></script>
 </body>
 </html>
