@@ -24,20 +24,44 @@
             border: none;
             display: block;
         }
+        .map-fallback {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 0.86rem;
+            color: #475569;
+        }
     </style>
 </head>
 <body>
     <div class="bg-image"></div>
+    <div class="bg-shapes" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
     <div id="navbar-placeholder"></div>
 
     <main class="azur-page">
         <h2 class="azur-welcome" style="margin-bottom:16px;">Carte interactive — Azur</h2>
+
         <div class="map-wrapper">
             <iframe
                 src="http://151.240.30.5:10073/"
                 title="Carte interactive Azur"
-                allowfullscreen>
+                allowfullscreen
+                referrerpolicy="no-referrer-when-downgrade">
             </iframe>
+        </div>
+
+        <div class="map-fallback">
+            <span>
+                Si la carte ne s’affiche pas, c’est que ton navigateur bloque le contenu HTTP sur un site HTTPS.
+            </span>
+            <a href="http://151.240.30.5:10073/" target="_blank" rel="noopener" class="btn-primary">
+                Ouvrir la carte dans un nouvel onglet
+            </a>
         </div>
     </main>
 
