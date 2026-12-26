@@ -110,9 +110,7 @@ export function isHighAdmin() {
 export function getCreatableServers() {
     const servers = new Set();
     adminCache.permissions.forEach((p) => {
-        if (p.startsWith('grade create ')) {
-            servers.add(p.replace('grade create ', '').trim());
-        }
+        if (p.startsWith('grade create ')) servers.add(p.replace('grade create ', '').trim());
     });
     return Array.from(servers);
 }
@@ -164,12 +162,9 @@ export function canManageGrade(targetGrade) {
 
 export function canCreateGrade(category, server) {
     if (isHighAdmin()) return true;
-
     if (normalize(category) === 'haute administration') return false;
-
     if (hasPermission('manage grades')) return true;
     if (server && hasPermission(`grade create ${normalize(server)}`)) return true;
-
     return false;
 }
 
@@ -186,7 +181,6 @@ export function canAssignGrade(targetGrade) {
     if (targetOrd <= userTop) return false;
 
     if (hasPermission('manage members') || hasPermission('manage grades')) return true;
-
     return false;
 }
 
@@ -198,19 +192,34 @@ export function canViewLogs() {
     return isHighAdmin() || hasPermission('view logs');
 }
 
+// Nouvelles permissions serveurs
+export function canViewAzurPanel() {
+    return isHighAdmin() || hasPermission('view azur panel') || hasPermission('manage server');
+}
+
+export function canManageAzurMedias() {
+    return isHighAdmin() || hasPermission('manage azur medias') || hasPermission('manage server');
+}
+
+export function canViewAzurRequests() {
+    return isHighAdmin() || hasPermission('view azur requests') || hasPermission('manage server');
+}
+
+export function canReplyAzurRequests() {
+    return isHighAdmin() || hasPermission('reply azur requests') || hasPermission('manage server');
+}
+
+export function canManageAzurRequestCategories() {
+    return isHighAdmin() || hasPermission('manage azur requests') || hasPermission('manage server');
+}
+
 export function getMissingPermissionForCurrentPage() {
     const p = window.location.pathname;
 
     if (!hasAnyAdminAccess()) return 'view admin panel';
 
     if (p.includes('/admin/grade')) {
-        if (
-            isHighAdmin() ||
-            hasPermission('manage grades') ||
-            getCreatableServers().length > 0
-        ) {
-            return null;
-        }
+        if (isHighAdmin() || hasPermission('manage grades') || getCreatableServers().length > 0) return null;
         return 'manage grades';
     }
     if (p.includes('/admin/members')) {
@@ -228,6 +237,18 @@ export function getMissingPermissionForCurrentPage() {
     if (p.includes('/admin/logs')) {
         if (isHighAdmin() || hasPermission('view logs')) return null;
         return 'view logs';
+    }
+    if (p.includes('/admin/azur/medias')) {
+        if (canManageAzurMedias()) return null;
+        return 'manage azur medias';
+    }
+    if (p.includes('/admin/azur/requests')) {
+        if (canViewAzurRequests()) return null;
+        return 'view azur requests';
+    }
+    if (p.includes('/admin/azur')) {
+        if (canViewAzurPanel()) return null;
+        return 'view azur panel';
     }
     return null;
 }
