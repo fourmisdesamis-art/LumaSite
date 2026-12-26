@@ -10,13 +10,7 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
     const isProfile = path.includes('/profile');
     const isActualites = path.includes('/actualites');
     const isServeurs = path.includes('/serveurs');
-    const activePage = isProfile
-        ? 'profile'
-        : isActualites
-        ? 'actualites'
-        : isServeurs
-        ? 'serveurs'
-        : 'home';
+    const activePage = isProfile ? 'profile' : isActualites ? 'actualites' : isServeurs ? 'serveurs' : 'home';
 
     placeholder.innerHTML = `
     <header class="navbar">
@@ -30,10 +24,7 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
                 <a href="/" class="nav-link ${activePage === 'home' ? 'active' : ''}">Accueil</a>
 
                 <div class="nav-servers-wrapper" id="serversWrapper">
-                    <a href="/serveurs/" class="nav-link ${activePage === 'serveurs' ? 'active' : ''}" id="serversTrigger">
-                        Serveurs
-                    </a>
-
+                    <a href="/serveurs/" class="nav-link ${activePage === 'serveurs' ? 'active' : ''}" id="serversTrigger">Serveurs</a>
                     <div class="servers-dropdown" id="serversDropdown">
                         <a href="/serveurs/" class="dropdown-item">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -41,8 +32,7 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
                         </a>
                         <div class="dropdown-divider"></div>
                         <a href="/serveurs/azur/" class="dropdown-item">
-                            <span class="server-dot"></span>
-                            Azur
+                            <span class="server-dot"></span> Azur
                         </a>
                     </div>
                 </div>
@@ -55,11 +45,8 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
             <div class="nav-actions">
                 <button class="pill-btn lang-btn" id="langBtn" type="button">FR</button>
                 <button class="pill-btn icon-only" id="themeBtn" type="button" title="Thème">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </button>
-
                 <a href="/login" class="pill-btn" id="loginNavBtn">Connexion</a>
 
                 <div class="account-menu-wrapper" id="accountWrapper" style="display:none;">
@@ -79,7 +66,6 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
                         </span>
                         <span id="navUserName">Joueur</span>
                     </button>
-
                     <div class="account-dropdown" id="accountDropdown">
                         <a href="/profile" class="dropdown-item" id="dropdownProfile">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -105,30 +91,16 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
     </header>`;
 
     const langBtn = document.getElementById('langBtn');
-    if (langBtn) langBtn.addEventListener('click', () => {
-        langBtn.textContent = langBtn.textContent === 'FR' ? 'EN' : 'FR';
-    });
-
+    if (langBtn) langBtn.addEventListener('click', () => { langBtn.textContent = langBtn.textContent === 'FR' ? 'EN' : 'FR'; });
     const themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) themeBtn.addEventListener('click', () => {
-        document.body.classList.toggle('dark-preview');
-    });
+    if (themeBtn) themeBtn.addEventListener('click', () => { document.body.classList.toggle('dark-preview'); });
 
-    // Menu déroulant Serveurs (au survol)
     const serversWrapper = document.getElementById('serversWrapper');
     const serversDropdown = document.getElementById('serversDropdown');
-
     if (serversWrapper && serversDropdown) {
         let closeTimeout;
-        serversWrapper.addEventListener('mouseenter', () => {
-            clearTimeout(closeTimeout);
-            serversDropdown.classList.add('open');
-        });
-        serversWrapper.addEventListener('mouseleave', () => {
-            closeTimeout = setTimeout(() => {
-                serversDropdown.classList.remove('open');
-            }, 120);
-        });
+        serversWrapper.addEventListener('mouseenter', () => { clearTimeout(closeTimeout); serversDropdown.classList.add('open'); });
+        serversWrapper.addEventListener('mouseleave', () => { closeTimeout = setTimeout(() => serversDropdown.classList.remove('open'), 120); });
     }
 
     const loginNavBtn = document.getElementById('loginNavBtn');
@@ -141,26 +113,17 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
     const dropdownAdmin = document.getElementById('dropdownAdmin');
 
     if (accountTrigger) {
-        accountTrigger.addEventListener('click', (e) => {
-            e.stopPropagation();
-            accountDropdown.classList.toggle('open');
-        });
+        accountTrigger.addEventListener('click', (e) => { e.stopPropagation(); accountDropdown.classList.toggle('open'); });
     }
-
     document.addEventListener('click', (e) => {
-        if (accountDropdown && !accountWrapper.contains(e.target)) {
-            accountDropdown.classList.remove('open');
-        }
+        if (accountDropdown && !accountWrapper.contains(e.target)) accountDropdown.classList.remove('open');
     });
 
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             const pseudo = user.displayName || user.email.split('@')[0];
             if (navUserName) navUserName.textContent = pseudo;
-            if (dropdownProfile) {
-                dropdownProfile.href = `/profile/?user=${encodeURIComponent(pseudo)}`;
-            }
-
+            if (dropdownProfile) dropdownProfile.href = `/profile/?user=${encodeURIComponent(pseudo)}`;
             try {
                 await initAdminStore(user);
                 const miniBox = document.querySelector('.steve-mini');
@@ -168,14 +131,8 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
                     const headUrl = await extractHeadFromSkin(adminCache.profile.activeSkin);
                     miniBox.innerHTML = `<img src="${headUrl}" alt="Tête" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block;">`;
                 }
-
-                if (dropdownAdmin) {
-                    dropdownAdmin.style.display = hasAnyAdminAccess() ? 'flex' : 'none';
-                }
-            } catch (e) {
-                console.warn('Erreur navbar admin check:', e);
-            }
-
+                if (dropdownAdmin) dropdownAdmin.style.display = hasAnyAdminAccess() ? 'flex' : 'none';
+            } catch (e) { console.warn('Erreur navbar admin check:', e); }
             if (accountWrapper) accountWrapper.style.display = 'block';
             if (loginNavBtn) loginNavBtn.style.display = 'none';
         } else {
@@ -185,9 +142,6 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
     });
 
     if (logoutBtn) {
-        logoutBtn.addEventListener('click', async () => {
-            await signOut(auth);
-            window.location.href = '/login';
-        });
+        logoutBtn.addEventListener('click', async () => { await signOut(auth); window.location.href = '/login'; });
     }
 })();
