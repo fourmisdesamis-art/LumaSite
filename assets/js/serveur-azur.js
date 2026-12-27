@@ -22,6 +22,13 @@ async function loadServerAzur() {
         if (snap.exists()) data = { ...data, ...snap.data() };
     } catch {}
 
+    if (data.backgroundImage) {
+        document.body.style.backgroundImage = `linear-gradient(rgba(248,249,255,0.72), rgba(248,249,255,0.86)), url('${data.backgroundImage}')`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+    }
+
     if (aboutTitle) aboutTitle.textContent = data.aboutTitle || 'À propos du serveur';
     if (aboutDesc) aboutDesc.textContent = data.description || '';
 
@@ -38,19 +45,19 @@ async function loadServerAzur() {
     }
 
     if (mediaEl) {
-        // Affiche les chaînes et leurs dernières publications
         const channels = data.channels || [];
         if (!channels.length) {
             mediaEl.innerHTML = '<p class="azur-empty">Aucune chaîne configurée. Ajoutez YouTube, TikTok, Instagram etc. dans le panel admin.</p>';
         } else {
-            // Note : récupération automatique des derniers contenus à brancher via les APIs ou flux RSS plus tard.
             mediaEl.innerHTML = channels
-                .map((c) => `
+                .map(
+                    (c) => `
                     <div class="azur-media-card" style="padding:18px;">
                         <strong style="font-size:0.95rem;">${c.name || c.type}</strong>
                         <p style="font-size:0.82rem;color:#64748b;margin:6px 0 10px;">${c.type} · Dernières publications</p>
                         <a href="${c.url}" target="_blank" rel="noopener" class="azur-link-btn">Voir la chaîne</a>
-                    </div>`)
+                    </div>`
+                )
                 .join('');
         }
     }
