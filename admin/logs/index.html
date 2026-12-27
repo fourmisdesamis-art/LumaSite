@@ -34,4 +34,29 @@
                 <span class="sidebar-section" style="margin-top:14px;">SERVEURS</span>
                 <a class="sidebar-link" href="/admin/azur/">Azur</a>
             </nav>
-            <div class="sidebar-bottom"><a href="/" class="sidebar-back">Retour au
+            <div class="sidebar-bottom"><a href="/" class="sidebar-back">Retour au site</a><div class="sidebar-user"><div class="sidebar-avatar" id="sidebarAvatar">A</div><div class="sidebar-user-info"><strong id="sidebarPseudo">Admin</strong><span id="sidebarEmail">admin@lumalia.fr</span></div></div></div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-search"><input type="text" id="globalSearch" placeholder="Rechercher un joueur..."></div>
+                <div class="topbar-right"><div class="topbar-profile"><span class="topbar-avatar" id="topbarAvatar">A</span><span id="topbarPseudo">Admin</span></div></div>
+            </header>
+            <main class="admin-content-area">
+                <section class="admin-section active">
+                    <div class="section-heading"><span class="kicker">JOURNAL D'ACTIVITÉ</span><h2>Logs</h2><p>Historique des actions des membres gradés.</p></div>
+                    <div class="admin-card">
+                        <div class="members-search-bar">
+                            <input type="text" id="logsFilter" placeholder="Filtrer par pseudo, action ou détail...">
+                            <button class="btn-blue-solid" id="logsRefreshBtn" type="button">Actualiser</button>
+                        </div>
+                        <div class="logs-list" id="logsList"><p class="admin-empty">Chargement...</p></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="/assets/js/admin.js?v=18"></script>
+</body>
+</html>
