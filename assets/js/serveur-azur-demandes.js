@@ -1,4 +1,4 @@
-import {
+   import {
     auth,
     db,
     onAuthStateChanged,
@@ -6,158 +6,142 @@ import {
     getDoc,
     setDoc,
     collection,
-    getDocs,
-    arrayUnion
+    getDocs
 } from '/assets/js/firebase-config.js';
 
 let currentUser = null;
 
-function getFormattedPseudo(user) {
-    return (user.displayName || user.email.split('@')[0]).trim();
-}
-
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
     currentUser = user;
-    await initDemandes();
+    initDemandesPage();
 });
 
-async function initDemandes() {
-    const catSelect = document.getElementById('requestCategorySelect');
-    const typeSelect = document.getElementById('requestTypeSelect');
-    const msg = document.getElementById('requestMsg');
-    const myList = document.getElementById('myRequestsList');
+async function initDemandesPage() {
+    const catsEl = document.getElementById('demandesCats');
+    const gridEl = document.getElementById('demandesGrid');
+    const searchInput = document.getElementById('demandeSearchInput');
 
+    let allTypes = [];
+    let categories = [];
+
+    // Charge les catégories et types
     const catsSnap = await getDocs(collection(db, 'servers', 'azur', 'requestCategories'));
-    const categories = [];
-    catsSnap.forEach((d) => categories.push({ id: d.id, ...d.data() }));
-
-    if (catSelect) {
-        catSelect.innerHTML = categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
-    }
-
-    async function loadTypesForCategory(catId) {
-        if (!catId || !typeSelect) return;
-        const typesSnap = await getDocs(collection(db, 'servers', 'azur', 'requestCategories', catId, 'types'));
-        const types = [];
-        typesSnap.forEach((d) => types.push({ id: d.id, ...d.data() }));
-        typeSelect.innerHTML = types.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
-    }
-
-    await loadTypesForCategory(catSelect?.value);
-    catSelect?.addEventListener('change', () => loadTypesForCategory(catSelect.value));
-
-    document.getElementById('createRequestBtn')?.addEventListener('click', async () => {
-        if (!currentUser) {
-            msg.textContent = 'Connecte-toi pour créer une demande.';
-            msg.style.color = '#dc2626';
-            return;
-        }
-        const categoryId = catSelect.value;
-        const typeId = typeSelect.value;
-        const message = document.getElementById('requestMessage').value.trim();
-        if (!message) {
-            msg.textContent = 'Explique ta demande.';
-            msg.style.color = '#dc2626';
-            return;
-        }
-
-        const catObj = categories.find((c) => c.id === categoryId);
-        const typeSnap = await getDoc(doc(db, 'servers', 'azur', 'requestCategories', categoryId, 'types', typeId));
-        const typeObj = typeSnap.exists() ? typeSnap.data() : { name: typeId };
-
-        const reqId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        await setDoc(doc(db, 'servers', 'azur', 'requests', reqId), {
-            id: reqId,
-            categoryId,
-            categoryName: catObj?.name || categoryId,
-            typeId,
-            typeName: typeObj.name || typeId,
-            pseudo: getFormattedPseudo(currentUser),
-            userId: currentUser.uid,
-            status: 'pending',
-            createdAt: new Date().toISOString(),
-            messages: [
-                {
-                    from: 'player',
-                    pseudo: getFormattedPseudo(currentUser),
-                    text: message,
-                    at: new Date().toISOString()
-                }
-            ]
-        });
-
-        msg.textContent = 'Demande envoyée ! Un chat a été ouvert avec le staff.';
-        msg.style.color = '#16a34a';
-        document.getElementById('requestMessage').value = '';
-        await loadMyRequests();
+    catsSnap.forEach((c) => {
+        categories.push({ id: c.id, ...c.data() });
     });
 
-    async function loadMyRequests() {
-        if (!myList) return;
-        if (!currentUser) {
-            myList.innerHTML = '<p class="azur-empty">Connecte-toi pour voir tes demandes.</p>';
-            return;
-        }
+    for (const c of categories) {
+        const typesSnap = await getDocs(collection(db, 'servers', 'azur', 'requestCategories', c.id, 'types'));
+        typesSnap.forEach((t) => {
+            const data = t.data();
+            allTypes.push({
+                id: `${c.id}__${t.id}`,
+                categoryId: c.id,
+                categoryName: c.name,
+                typeId: t.id,
+                title: data.name || t.id,
+                description: data.description || '',
+                image: data.image || '/assets/img/GalactiqueUpdateMJ.png'
+            });
+        });
+    }
 
-        const snap = await getDocs(collection(db, 'servers', 'azur', 'requests'));
-        const mine = [];
-        snap.forEach((d) => {
-            const data = d.data();
-            if (data.userId === currentUser.uid) mine.push({ id: d.id, ...data });
+    // Boutons catégories
+    if (catsEl) {
+        catsEl.innerHTML = `<button class="dem-cat-btn active" data-cat="all">Tout <span>${allTypes.length}</span></button>`;
+        categories.forEach((c) => {
+            const count = allTypes.filter((t) => t.categoryId === c.id).length;
+            const btn = document.createElement('button');
+            btn.className = 'dem-cat-btn';
+            btn.dataset.cat = c.id;
+            btn.innerHTML = `${c.name} <span>${count}</span>`;
+            catsEl.appendChild(btn);
         });
 
-        if (!mine.length) {
-            myList.innerHTML = '<p class="azur-empty">Aucune demande pour le moment.</p>';
+        catsEl.querySelectorAll('.dem-cat-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                catsEl.querySelectorAll('.dem-cat-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderList(btn.dataset.cat, searchInput?.value || '');
+            });
+        });
+    }
+
+    function renderList(cat = 'all', q = '') {
+        if (!gridEl) return;
+        const term = q.toLowerCase().trim();
+        const list = allTypes.filter((t) => {
+            const matchCat = cat === 'all' || t.categoryId === cat;
+            const matchText =
+                !term ||
+                t.title.toLowerCase().includes(term) ||
+                t.description.toLowerCase().includes(term);
+            return matchCat && matchText;
+        });
+
+        if (!list.length) {
+            gridEl.innerHTML = '<p class="azur-empty">Aucune demande disponible.</p>';
             return;
         }
 
-        myList.innerHTML = mine
+        gridEl.innerHTML = list
             .map(
-                (r) => `
-            <div class="azur-card" style="margin-bottom:12px;">
-                <strong>${r.typeName} · ${r.categoryName}</strong>
-                <p style="font-size:0.84rem;color:#475569;margin:6px 0;">Statut : ${r.status}</p>
-                <div class="request-chat" data-req="${r.id}">
-                    ${(r.messages || [])
-                        .map(
-                            (m) => `
-                        <div style="margin-bottom:6px;font-size:0.84rem;">
-                            <strong>${m.pseudo || m.from} :</strong> ${m.text}
-                        </div>`
-                        )
-                        .join('')}
+                (t) => `
+            <div class="dem-card" data-open="${t.id}">
+                <div class="dem-card-banner" style="background-image:url('${t.image}');">
+                    <span class="dem-card-icon">?</span>
+                    <span class="dem-card-tag">${t.categoryName}</span>
                 </div>
-                <div style="display:flex;gap:8px;margin-top:10px;">
-                    <input type="text" placeholder="Répondre..." data-reply-input="${r.id}" style="flex:1;height:36px;border-radius:10px;border:1px solid #dbe3f0;padding:0 10px;">
-                    <button type="button" data-reply-btn="${r.id}" class="btn-blue-solid">Envoyer</button>
+                <div class="dem-card-body">
+                    <h3>${t.title}</h3>
+                    <p>${t.description || 'Ouvrir pour remplir le formulaire de demande.'}</p>
+                    <button type="button" class="dem-open-btn" data-open="${t.id}">
+                        Ouvrir ›
+                    </button>
                 </div>
             </div>`
             )
             .join('');
 
-        myList.querySelectorAll('[data-reply-btn]').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                const reqId = btn.dataset.replyBtn;
-                const input = myList.querySelector(`[data-reply-input="${reqId}"]`);
-                const text = input.value.trim();
-                if (!text) return;
-                await setDoc(
-                    doc(db, 'servers', 'azur', 'requests', reqId),
-                    {
-                        messages: arrayUnion({
-                            from: 'player',
-                            pseudo: getFormattedPseudo(currentUser),
-                            text,
-                            at: new Date().toISOString()
-                        })
-                    },
-                    { merge: true }
-                );
-                input.value = '';
-                await loadMyRequests();
+        gridEl.querySelectorAll('[data-open]').forEach((el) => {
+            el.addEventListener('click', async () => {
+                const type = allTypes.find((t) => t.id === el.dataset.open);
+                if (!type) return;
+                await openRequestForm(type);
             });
         });
     }
 
-    await loadMyRequests();
+    async function openRequestForm(type) {
+        if (!currentUser) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        // On crée la demande directement avec un premier message vide ou un écran de saisie simple
+        const pseudo = (currentUser.displayName || currentUser.email.split('@')[0]).trim();
+        const reqId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+        await setDoc(doc(db, 'servers', 'azur', 'requests', reqId), {
+            id: reqId,
+            categoryId: type.categoryId,
+            categoryName: type.categoryName,
+            typeId: type.typeId,
+            typeName: type.title,
+            pseudo,
+            userId: currentUser.uid,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+            messages: []
+        });
+
+        window.location.href = `/serveurs/azur/demandes/chat/?id=${encodeURIComponent(reqId)}`;
+    }
+
+    searchInput?.addEventListener('input', () => {
+        const activeCat = catsEl?.querySelector('.dem-cat-btn.active')?.dataset.cat || 'all';
+        renderList(activeCat, searchInput.value);
+    });
+
+    renderList('all', '');
 }
