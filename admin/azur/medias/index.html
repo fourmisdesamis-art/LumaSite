@@ -35,32 +35,42 @@
             <header class="admin-topbar"><div class="topbar-search"><input type="text" id="globalSearch" placeholder="Rechercher un joueur..."></div><div class="topbar-right"><div class="topbar-profile"><span class="topbar-avatar" id="topbarAvatar">A</span><span id="topbarPseudo">Admin</span></div></div></header>
             <main class="admin-content-area">
                 <section class="admin-section active">
-                    <div class="section-heading"><span class="kicker">SERVEUR AZUR</span><h2>Médias & Liens</h2><p>Ajoute des médias et des liens affichés sur la page Azur.</p></div>
+                    <div class="section-heading"><span class="kicker">SERVEUR AZUR</span><h2>Médias & Liens</h2><p>Ajoute les chaînes du serveur (YouTube, TikTok, Instagram…) : le site affichera automatiquement les dernières publications.</p></div>
+
                     <div class="admin-card">
-                        <h3>Ajouter un média</h3>
+                        <h3>Ajouter une chaîne</h3>
                         <div class="form-col">
-                            <select id="mediaTypeInput"><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="image">Image</option><option value="other">Autre</option></select>
-                            <input type="text" id="mediaTitleInput" placeholder="Titre du média">
-                            <input type="text" id="mediaUrlInput" placeholder="URL du média">
-                            <button class="btn-blue-solid" id="addMediaBtn" type="button">Ajouter le média</button>
-                            <p class="save-msg" id="mediaMsg"></p>
+                            <select id="channelTypeInput">
+                                <option value="youtube">YouTube</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="twitter">X / Twitter</option>
+                            </select>
+                            <input type="text" id="channelNameInput" placeholder="Nom de la chaîne (ex : Lumalia Azur)">
+                            <input type="text" id="channelUrlInput" placeholder="URL de la chaîne">
+                            <button class="btn-blue-solid" id="addChannelBtn" type="button">Ajouter la chaîne</button>
+                            <p class="save-msg" id="channelMsg"></p>
                         </div>
                     </div>
-                    <div class="admin-card"><h3>Médias enregistrés</h3><div class="azur-media-list" id="adminMediaList"><p class="admin-empty">Chargement...</p></div></div>
+
+                    <div class="admin-card"><h3>Chaînes enregistrées</h3><div class="azur-media-list" id="adminChannelsList"><p class="admin-empty">Chargement...</p></div></div>
+
                     <div class="admin-card">
                         <h3>Ajouter un lien</h3>
                         <div class="form-col">
-                            <input type="text" id="linkLabelInput" placeholder="Titre du lien">
+                            <input type="text" id="linkLabelInput" placeholder="Titre du lien (ex : Discord)">
                             <input type="text" id="linkUrlInput" placeholder="URL du lien">
                             <button class="btn-blue-solid" id="addLinkBtn" type="button">Ajouter le lien</button>
                             <p class="save-msg" id="linkMsg"></p>
                         </div>
                     </div>
+
                     <div class="admin-card"><h3>Liens enregistrés</h3><div class="azur-links-list" id="adminLinkList"><p class="admin-empty">Chargement...</p></div></div>
                 </section>
             </main>
         </div>
     </div>
-    <script type="module" src="/assets/js/admin-azur.js?v=3"></script>
+    <script type="module" src="/assets/js/admin-azur.js?v=4"></script>
 </body>
 </html>
