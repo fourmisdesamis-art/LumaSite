@@ -59,7 +59,18 @@
                     <p>Choisis le type de demande : elle part directement à la bonne équipe d’Azur.</p>
                 </div>
 
-                <div class="demandes-search">
+                <!-- Mes demandes -->
+                <div class="my-requests-box">
+                    <div class="my-requests-head">
+                        <h2>Mes demandes</h2>
+                        <a href="/serveurs/azur/demandes/#new" class="dem-open-btn">+ Nouvelle demande</a>
+                    </div>
+                    <div id="myDemandesList" class="my-requests-list">
+                        <p class="azur-empty">Chargement de tes demandes...</p>
+                    </div>
+                </div>
+
+                <div class="demandes-search" id="new">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
@@ -80,6 +91,6 @@
     </main>
 
     <script type="module" src="/assets/js/navbar.js?v=12"></script>
-    <script type="module" src="/assets/js/serveur-azur-demandes.js?v=2"></script>
+    <script type="module" src="/assets/js/serveur-azur-demandes.js?v=3"></script>
 </body>
 </html>
