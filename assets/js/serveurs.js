@@ -1,21 +1,28 @@
+import { db, doc, getDoc } from '/assets/js/firebase-config.js';
+
 const SERVERS = [
-    {
-        id: 'azur',
-        name: 'Azur',
-        sub: 'Lumalia',
-        edition: 'JAVA',
-        online: true,
-        players: 0
-    }
+    { id: 'azur', name: 'Azur', sub: 'Lumalia', edition: 'JAVA', online: true, players: 0 }
 ];
 
-function renderServers() {
+async function renderServers() {
     const grid = document.getElementById('serverGrid');
     if (!grid) return;
 
-    grid.innerHTML = SERVERS.map((s) => `
+    let azurData = {};
+    try {
+        const snap = await getDoc(doc(db, 'servers', 'azur'));
+        if (snap.exists()) azurData = snap.data();
+    } catch {}
+
+    grid.innerHTML = SERVERS.map((s) => {
+        const bgImage = s.id === 'azur' && azurData.cardImage ? azurData.cardImage : null;
+        const bannerStyle = bgImage
+            ? `background-image:url('${bgImage}');background-size:cover;background-position:center;`
+            : '';
+
+        return `
         <a class="server-card" href="/serveurs/${s.id}/" style="text-decoration:none;color:inherit;display:block;">
-            <div class="server-banner">
+            <div class="server-banner" style="${bannerStyle}">
                 <span class="server-edition">${s.edition}</span>
                 <div class="server-banner-content">
                     <div class="server-banner-title">${s.name}</div>
@@ -37,8 +44,8 @@ function renderServers() {
                     </span>
                 </div>
             </div>
-        </a>
-    `).join('');
+        </a>`;
+    }).join('');
 }
 
 renderServers();
