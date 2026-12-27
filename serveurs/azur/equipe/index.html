@@ -10,17 +10,14 @@
     <link rel="stylesheet" href="/assets/css/serveur-azur.css">
 </head>
 <body>
-
     <div class="bg-image"></div>
     <div class="bg-shapes" aria-hidden="true">
         <span class="blob blob-1"></span>
         <span class="blob blob-2"></span>
     </div>
-
     <div id="navbar-placeholder"></div>
 
     <main class="azur-page">
-        <!-- Bannière serveur (identique à la présentation) -->
         <section class="azur-banner">
             <div class="azur-banner-overlay"></div>
             <div class="azur-banner-content">
@@ -42,25 +39,14 @@
             </div>
         </section>
 
-        <!-- Barre de raccourcis -->
         <nav class="azur-quickbar">
-            <a href="/serveurs/azur/" class="quick-item">
-                <span class="quick-dot"></span> Azur
-            </a>
-            <a href="/serveurs/azur/map/" class="quick-item">
-                Carte interactive ›
-            </a>
-            <a href="/serveurs/azur/wiki/" class="quick-item">
-                Wiki
-            </a>
-            <a href="/serveurs/azur/demandes/" class="quick-item">
-                Demandes
-            </a>
+            <a href="/serveurs/azur/" class="quick-item"><span class="quick-dot"></span> Azur</a>
+            <a href="/serveurs/azur/map/" class="quick-item">Carte interactive ›</a>
+            <a href="/serveurs/azur/wiki/" class="quick-item">Wiki</a>
+            <a href="/serveurs/azur/demandes/" class="quick-item">Demandes</a>
         </nav>
 
-        <!-- Layout principal -->
         <div class="azur-layout">
-            <!-- Sidebar identique -->
             <aside class="azur-side">
                 <div class="side-group">
                     <span class="side-title">Serveur Azur</span>
@@ -68,7 +54,6 @@
                     <a class="side-link active" href="/serveurs/azur/equipe/">L’équipe Azur</a>
                     <a class="side-link" href="/serveurs/azur/demandes/">Demandes</a>
                 </div>
-
                 <div class="side-group">
                     <span class="side-title">Monde</span>
                     <a class="side-link" href="/serveurs/azur/monde/">Vue d’ensemble</a>
@@ -76,14 +61,12 @@
                     <a class="side-link" href="/serveurs/azur/monde/">Guerres</a>
                     <a class="side-link" href="/serveurs/azur/monde/">Alliances</a>
                 </div>
-
                 <div class="side-group">
                     <span class="side-title">Économie</span>
                     <a class="side-link" href="/serveurs/azur/economie/">Hôtel des ventes</a>
                     <a class="side-link" href="/serveurs/azur/economie/">Entreprises</a>
                     <a class="side-link" href="/serveurs/azur/economie/">Classements</a>
                 </div>
-
                 <div class="side-group">
                     <span class="side-title">Savoir</span>
                     <a class="side-link" href="/serveurs/azur/wiki/">Wiki</a>
@@ -92,10 +75,8 @@
                 </div>
             </aside>
 
-            <!-- Contenu -->
             <section class="azur-content">
                 <h2 class="azur-welcome">L’équipe Azur</h2>
-
                 <div class="azur-card" id="teamBox">
                     <p>Chargement de l’équipe...</p>
                 </div>
@@ -103,7 +84,8 @@
         </div>
     </main>
 
-    <script type="module" src="/assets/js/navbar.js?v=12"></script>
-    <script type="module" src="/assets/js/serveur-azur-equipe.js?v=1"></script>
+    <script type="module" src="/assets/js/azur-bg.js"></script>
+    <script type="module" src="/assets/js/navbar.js"></script>
+    <script type="module" src="/assets/js/serveur-azur-equipe.js"></script>
 </body>
 </html>
