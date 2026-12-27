@@ -5,6 +5,7 @@ import {
     doc,
     getDoc,
     setDoc,
+    updateDoc,
     arrayUnion
 } from '/assets/js/firebase-config.js';
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
@@ -14,7 +15,6 @@ const reqId = params.get('id');
 const container = document.getElementById('chatContainer');
 
 let currentUser = null;
-let currentProfile = null;
 
 function pseudoOf(user) {
     return (user.displayName || user.email.split('@')[0]).trim();
@@ -22,11 +22,6 @@ function pseudoOf(user) {
 
 onAuthStateChanged(auth, async (user) => {
     currentUser = user;
-    if (user) {
-        const p = pseudoOf(user).toLowerCase();
-        const snap = await getDoc(doc(db, 'profiles', p));
-        currentProfile = snap.exists() ? snap.data() : {};
-    }
     if (!reqId) {
         container.innerHTML = '<p class="azur-empty">Demande introuvable.</p>';
         return;
@@ -41,9 +36,8 @@ async function renderChat() {
         return;
     }
     const r = snap.data();
-    const isClosed = r.status === 'accepted' || r.status === 'refused';
+    const isClosed = r.status === 'accepted' || r.status === 'refused' || r.status === 'closed';
 
-    // Récupère les profils des intervenants pour afficher les têtes
     const profileCache = {};
     async function getProfile(pseudo) {
         const key = (pseudo || '').toLowerCase();
@@ -61,7 +55,9 @@ async function renderChat() {
             const headUrl = await extractHeadFromSkin(prof.activeSkin);
             avatar = `<img src="${headUrl}" alt="${m.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
         }
-        const isMe = currentUser && (m.userId === currentUser.uid || (m.pseudo || '').toLowerCase() === pseudoOf(currentUser).toLowerCase());
+        const isMe =
+            currentUser &&
+            (m.userId === currentUser.uid || (m.pseudo || '').toLowerCase() === pseudoOf(currentUser).toLowerCase());
         const sideClass = isMe ? 'chat-msg right' : 'chat-msg left';
 
         messagesHtml += `
@@ -82,7 +78,14 @@ async function renderChat() {
                 <h2>${r.typeName || 'Demande'}</h2>
                 <span class="chat-status ${r.status || 'pending'}">${labelStatus(r.status)}</span>
             </div>
-            <a href="/serveurs/azur/demandes/" class="btn-outline">← Retour aux demandes</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="/serveurs/azur/demandes/" class="btn-outline">← Retour aux demandes</a>
+                ${
+                    !isClosed && currentUser && r.userId === currentUser.uid
+                        ? `<button type="button" id="closeRequestBtn" class="btn-outline">Fermer la demande</button>`
+                        : ''
+                }
+            </div>
         </div>
 
         <div class="chat-box" id="chatMessages">
@@ -125,10 +128,17 @@ async function renderChat() {
             if (e.key === 'Enter') send();
         });
     }
+
+    document.getElementById('closeRequestBtn')?.addEventListener('click', async () => {
+        if (!confirm('Fermer cette demande ?')) return;
+        await updateDoc(doc(db, 'servers', 'azur', 'requests', reqId), { status: 'closed' });
+        await renderChat();
+    });
 }
 
 function labelStatus(status) {
     if (status === 'accepted') return 'Acceptée';
     if (status === 'refused') return 'Refusée';
+    if (status === 'closed') return 'Fermée';
     return 'En attente';
 }
