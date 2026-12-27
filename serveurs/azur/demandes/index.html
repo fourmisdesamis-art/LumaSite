@@ -8,17 +8,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/serveur-azur.css">
+    <link rel="stylesheet" href="/assets/css/serveur-demandes.css">
 </head>
 <body>
+
     <div class="bg-image"></div>
     <div class="bg-shapes" aria-hidden="true">
         <span class="blob blob-1"></span>
         <span class="blob blob-2"></span>
     </div>
+
     <div id="navbar-placeholder"></div>
 
     <main class="azur-page">
         <div class="azur-layout">
+            <!-- Sidebar serveur Azur identique -->
             <aside class="azur-side">
                 <div class="side-group">
                     <span class="side-title">Serveur Azur</span>
@@ -26,26 +30,49 @@
                     <a class="side-link" href="/serveurs/azur/equipe/">L’équipe Azur</a>
                     <a class="side-link active" href="/serveurs/azur/demandes/">Demandes</a>
                 </div>
+                <div class="side-group">
+                    <span class="side-title">Monde</span>
+                    <a class="side-link" href="/serveurs/azur/monde/">Vue d’ensemble</a>
+                    <a class="side-link" href="/serveurs/azur/monde/">Pays</a>
+                    <a class="side-link" href="/serveurs/azur/monde/">Guerres</a>
+                    <a class="side-link" href="/serveurs/azur/monde/">Alliances</a>
+                </div>
+                <div class="side-group">
+                    <span class="side-title">Économie</span>
+                    <a class="side-link" href="/serveurs/azur/economie/">Hôtel des ventes</a>
+                    <a class="side-link" href="/serveurs/azur/economie/">Entreprises</a>
+                    <a class="side-link" href="/serveurs/azur/economie/">Classements</a>
+                </div>
+                <div class="side-group">
+                    <span class="side-title">Savoir</span>
+                    <a class="side-link" href="/serveurs/azur/wiki/">Wiki</a>
+                    <a class="side-link" href="/serveurs/azur/encyclopedie/">Encyclopédie</a>
+                    <a class="side-link" href="/serveurs/azur/notations/">Notations</a>
+                </div>
             </aside>
 
+            <!-- Contenu demandes -->
             <section class="azur-content">
-                <h2 class="azur-welcome">Demandes</h2>
-
-                <div class="azur-card">
-                    <h3>Créer une demande</h3>
-                    <div class="form-col">
-                        <select id="requestCategorySelect"></select>
-                        <select id="requestTypeSelect"></select>
-                        <textarea id="requestMessage" rows="3" placeholder="Explique ta demande..."></textarea>
-                        <button class="btn-blue-solid" id="createRequestBtn" type="button">Envoyer la demande</button>
-                        <p class="save-msg" id="requestMsg"></p>
-                    </div>
+                <div class="demandes-header">
+                    <span class="demandes-kicker">NOUVELLE DEMANDE SUR AZUR</span>
+                    <h1>Choisis le formulaire</h1>
+                    <p>Choisis le type de demande : elle part directement à la bonne équipe d’Azur.</p>
                 </div>
 
-                <div class="azur-card">
-                    <h3>Mes demandes</h3>
-                    <div id="myRequestsList">
-                        <p class="azur-empty">Chargement...</p>
+                <div class="demandes-search">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="demandeSearchInput" placeholder="Rechercher par mot-clé">
+                </div>
+
+                <div class="demandes-layout">
+                    <aside class="demandes-cats" id="demandesCats">
+                        <button class="dem-cat-btn active" data-cat="all">Tout</button>
+                    </aside>
+
+                    <div class="demandes-grid" id="demandesGrid">
+                        <p class="azur-empty">Chargement des demandes disponibles...</p>
                     </div>
                 </div>
             </section>
@@ -53,6 +80,6 @@
     </main>
 
     <script type="module" src="/assets/js/navbar.js?v=12"></script>
-    <script type="module" src="/assets/js/serveur-azur-demandes.js?v=1"></script>
+    <script type="module" src="/assets/js/serveur-azur-demandes.js?v=2"></script>
 </body>
 </html>
