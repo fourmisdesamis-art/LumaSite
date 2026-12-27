@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-body">
+
     <div id="accessDenied" class="admin-403" style="display:none;">
         <div class="admin-403-icon">!</div><span class="admin-403-kicker">403 · ACCÈS REFUSÉ</span>
         <h1>Vous n’avez pas la permission « view azur requests ».</h1>
@@ -16,9 +17,12 @@
         <code>Permission requise : view azur requests</code>
         <div class="admin-403-actions"><button class="btn-outline" id="backBtn" type="button">← Page précédente</button><a href="/" class="btn-dark-solid">Retour à l'accueil</a></div>
     </div>
+
     <div id="adminApp" class="admin-shell" style="display:none;">
         <aside class="admin-sidebar">
-            <div class="sidebar-top"><a href="/" class="sidebar-brand"><img src="/assets/img/logoluma.png" alt="Lumalia"><div><strong>Lumalia</strong><span>Admin Panel</span></div></a></div>
+            <div class="sidebar-top">
+                <a href="/" class="sidebar-brand"><img src="/assets/img/logoluma.png" alt="Lumalia"><div><strong>Lumalia</strong><span>Admin Panel</span></div></a>
+            </div>
             <nav class="sidebar-nav">
                 <span class="sidebar-section">PRINCIPAL</span>
                 <a class="sidebar-link" href="/admin/">Accueil</a>
@@ -27,25 +31,41 @@
                 <a class="sidebar-link" href="/admin/members/">Membres</a>
                 <a class="sidebar-link" href="/admin/articles/">Articles</a>
                 <a class="sidebar-link" href="/admin/logs/">Logs</a>
-                <a class="sidebar-link active" href="/admin/azur/">Serveurs</a>
+                <span class="sidebar-section" style="margin-top:14px;">SERVEURS</span>
+                <a class="sidebar-link active" href="/admin/azur/">Azur</a>
             </nav>
             <div class="sidebar-bottom"><a href="/" class="sidebar-back">Retour au site</a><div class="sidebar-user"><div class="sidebar-avatar" id="sidebarAvatar">A</div><div class="sidebar-user-info"><strong id="sidebarPseudo">Admin</strong><span id="sidebarEmail">admin@lumalia.fr</span></div></div></div>
         </aside>
+
         <div class="admin-main">
-            <header class="admin-topbar"><div class="topbar-search"><input type="text" id="globalSearch" placeholder="Rechercher un joueur..."></div><div class="topbar-right"><div class="topbar-profile"><span class="topbar-avatar" id="topbarAvatar">A</span><span id="topbarPseudo">Admin</span></div></div></header>
+            <header class="admin-topbar">
+                <div class="topbar-search"><input type="text" id="globalSearch" placeholder="Rechercher un joueur..."></div>
+                <div class="topbar-right"><div class="topbar-profile"><span class="topbar-avatar" id="topbarAvatar">A</span><span id="topbarPseudo">Admin</span></div></div>
+            </header>
             <main class="admin-content-area">
                 <section class="admin-section active">
                     <div class="section-heading"><span class="kicker">SERVEUR AZUR</span><h2>Demandes</h2><p>Crée des catégories et gère les demandes avec chat et statut.</p></div>
                     <div class="admin-card">
                         <h3>Créer une catégorie</h3>
-                        <div class="form-col"><input type="text" id="categoryNameInput" placeholder="Nom de la catégorie (ex : Op's)"><button class="btn-blue-solid" id="createCategoryBtn" type="button">Créer la catégorie</button><p class="save-msg" id="categoryMsg"></p></div>
+                        <div class="form-col">
+                            <input type="text" id="categoryNameInput" placeholder="Nom de la catégorie (ex : Op's)">
+                            <button class="btn-blue-solid" id="createCategoryBtn" type="button">Créer la catégorie</button>
+                            <p class="save-msg" id="categoryMsg"></p>
+                        </div>
                     </div>
-                    <div class="admin-card"><h3>Catégories</h3><div class="azur-categories-list" id="categoriesList"><p class="admin-empty">Chargement...</p></div></div>
-                    <div class="admin-card"><h3>Demandes ouvertes</h3><div class="azur-requests-list" id="requestsList"><p class="admin-empty">Chargement...</p></div></div>
+                    <div class="admin-card">
+                        <h3>Catégories</h3>
+                        <div class="azur-categories-list" id="categoriesList"><p class="admin-empty">Chargement...</p></div>
+                    </div>
+                    <div class="admin-card">
+                        <h3>Demandes ouvertes</h3>
+                        <div class="azur-requests-list" id="requestsList"><p class="admin-empty">Chargement...</p></div>
+                    </div>
                 </section>
             </main>
         </div>
     </div>
-    <script type="module" src="/assets/js/admin-azur.js?v=3"></script>
+
+    <script type="module" src="/assets/js/admin-azur.js?v=5"></script>
 </body>
 </html>
