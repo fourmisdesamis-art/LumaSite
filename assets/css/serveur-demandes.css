@@ -420,3 +420,13 @@
 .my-request-status.pending { background: #fef3c7; color: #92400e; }
 .my-request-status.accepted { background: #dcfce7; color: #166534; }
 .my-request-status.refused { background: #fee2e2; color: #991b1b; }
+
+.chat-status.closed {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.my-request-status.closed {
+    background: #e2e8f0;
+    color: #334155;
+}
