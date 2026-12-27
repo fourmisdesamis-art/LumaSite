@@ -11,10 +11,10 @@ async function loadServerAzur() {
         name: 'Azur',
         aboutTitle: 'À propos du serveur',
         description:
-            'Bienvenue sur Azur, le serveur principal de Lumalia. Construis ton territoire, rejoins une communauté active et participe aux événements du serveur.',
+            'Bienvenue sur Azur, le serveur principal de Lumalia. Construis ton territoire et participe aux événements.',
         links: [{ label: 'Discord', url: 'https://discord.gg/' }],
         stats: [{ value: '1', label: 'Serveur actif' }],
-        media: []
+        channels: []
     };
 
     try {
@@ -26,54 +26,31 @@ async function loadServerAzur() {
     if (aboutDesc) aboutDesc.textContent = data.description || '';
 
     if (linksEl) {
-        if (!data.links || !data.links.length) {
-            linksEl.innerHTML = '<p class="azur-empty">Aucun lien pour le moment.</p>';
-        } else {
-            linksEl.innerHTML = data.links
-                .map((l) => `<a class="azur-link-btn" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`)
-                .join('');
-        }
+        linksEl.innerHTML = !data.links || !data.links.length
+            ? '<p class="azur-empty">Aucun lien pour le moment.</p>'
+            : data.links.map((l) => `<a class="azur-link-btn" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('');
     }
 
     if (statsEl) {
-        if (!data.stats || !data.stats.length) {
-            statsEl.innerHTML = '<p class="azur-empty">Aucune statistique disponible.</p>';
-        } else {
-            statsEl.innerHTML = data.stats
-                .map(
-                    (s) => `
-                <div class="azur-stat-card">
-                    <span class="azur-stat-value">${s.value}</span>
-                    <span class="azur-stat-label">${s.label}</span>
-                </div>`
-                )
-                .join('');
-        }
+        statsEl.innerHTML = !data.stats || !data.stats.length
+            ? '<p class="azur-empty">Aucune statistique disponible.</p>'
+            : data.stats.map((s) => `<div class="azur-stat-card"><span class="azur-stat-value">${s.value}</span><span class="azur-stat-label">${s.label}</span></div>`).join('');
     }
 
     if (mediaEl) {
-        if (!data.media || !data.media.length) {
-            mediaEl.innerHTML = '<p class="azur-empty">Aucun média pour le moment.</p>';
+        // Affiche les chaînes et leurs dernières publications
+        const channels = data.channels || [];
+        if (!channels.length) {
+            mediaEl.innerHTML = '<p class="azur-empty">Aucune chaîne configurée. Ajoutez YouTube, TikTok, Instagram etc. dans le panel admin.</p>';
         } else {
-            mediaEl.innerHTML = data.media
-                .map((m) => {
-                    if (m.type === 'youtube' || m.type === 'tiktok' || m.type === 'instagram' || m.type === 'facebook') {
-                        return `
-                            <div class="azur-media-card">
-                                <iframe src="${m.url}" title="${m.title || 'Média'}" allowfullscreen></iframe>
-                            </div>`;
-                    }
-                    if (m.type === 'image') {
-                        return `
-                            <div class="azur-media-card">
-                                <img src="${m.url}" alt="${m.title || 'Média'}">
-                            </div>`;
-                    }
-                    return `
-                        <div class="azur-media-card" style="padding:16px;">
-                            <a href="${m.url}" target="_blank" rel="noopener">${m.title || m.url}</a>
-                        </div>`;
-                })
+            // Note : récupération automatique des derniers contenus à brancher via les APIs ou flux RSS plus tard.
+            mediaEl.innerHTML = channels
+                .map((c) => `
+                    <div class="azur-media-card" style="padding:18px;">
+                        <strong style="font-size:0.95rem;">${c.name || c.type}</strong>
+                        <p style="font-size:0.82rem;color:#64748b;margin:6px 0 10px;">${c.type} · Dernières publications</p>
+                        <a href="${c.url}" target="_blank" rel="noopener" class="azur-link-btn">Voir la chaîne</a>
+                    </div>`)
                 .join('');
         }
     }
