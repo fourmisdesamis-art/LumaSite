@@ -1,4 +1,4 @@
-   import {
+import {
     auth,
     db,
     onAuthStateChanged,
@@ -20,11 +20,12 @@ async function initDemandesPage() {
     const catsEl = document.getElementById('demandesCats');
     const gridEl = document.getElementById('demandesGrid');
     const searchInput = document.getElementById('demandeSearchInput');
+    const myListEl = document.getElementById('myDemandesList');
 
     let allTypes = [];
     let categories = [];
 
-    // Charge les catégories et types
+    // Charge les catégories et types de demandes
     const catsSnap = await getDocs(collection(db, 'servers', 'azur', 'requestCategories'));
     catsSnap.forEach((c) => {
         categories.push({ id: c.id, ...c.data() });
@@ -44,6 +45,48 @@ async function initDemandesPage() {
                 image: data.image || '/assets/img/GalactiqueUpdateMJ.png'
             });
         });
+    }
+
+    // Charge les demandes de l'utilisateur connecté
+    async function loadMyRequests() {
+        if (!myListEl) return;
+        if (!currentUser) {
+            myListEl.innerHTML = '<p class="azur-empty">Connecte-toi pour voir tes demandes.</p>';
+            return;
+        }
+
+        const snap = await getDocs(collection(db, 'servers', 'azur', 'requests'));
+        const mine = [];
+        snap.forEach((d) => {
+            const data = d.data();
+            if (data.userId === currentUser.uid) mine.push({ id: d.id, ...data });
+        });
+
+        mine.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+        if (!mine.length) {
+            myListEl.innerHTML = '<p class="azur-empty">Tu n’as aucune demande pour le moment.</p>';
+            return;
+        }
+
+        myListEl.innerHTML = mine
+            .map(
+                (r) => `
+            <a class="my-request-item" href="/serveurs/azur/demandes/chat/?id=${encodeURIComponent(r.id)}">
+                <div class="my-request-main">
+                    <strong>${r.typeName || 'Demande'}</strong>
+                    <span>${r.categoryName || ''} · ${r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : ''}</span>
+                </div>
+                <span class="my-request-status ${r.status || 'pending'}">${labelStatus(r.status)}</span>
+            </a>`
+            )
+            .join('');
+    }
+
+    function labelStatus(status) {
+        if (status === 'accepted') return 'Acceptée';
+        if (status === 'refused') return 'Refusée';
+        return 'En attente';
     }
 
     // Boutons catégories
@@ -118,7 +161,6 @@ async function initDemandesPage() {
             return;
         }
 
-        // On crée la demande directement avec un premier message vide ou un écran de saisie simple
         const pseudo = (currentUser.displayName || currentUser.email.split('@')[0]).trim();
         const reqId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -143,5 +185,6 @@ async function initDemandesPage() {
         renderList(activeCat, searchInput.value);
     });
 
+    await loadMyRequests();
     renderList('all', '');
 }
