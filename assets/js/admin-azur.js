@@ -24,22 +24,34 @@ import {
     canReplyAzurRequests,
     canManageAzurRequestCategories,
     canViewLogs,
-    getCreatableServers,
-    normalize
+    getCreatableServers
 } from '/assets/js/admin-store.js';
 
 const deniedEl = document.getElementById('accessDenied');
 const appEl = document.getElementById('adminApp');
 const path = window.location.pathname;
 
+const IMGBB_API_KEY = "TON_API_KEY_IMGBB";
+
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
+
+async function uploadToImgBB(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: 'POST',
+        body: formData
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error('Upload ImgBB échoué');
+    return json.data.url;
+}
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
         window.location.href = '/login/';
         return;
     }
-
     await initAdminStore(user);
 
     const missing = getMissingPermissionForCurrentPage();
@@ -52,7 +64,6 @@ onAuthStateChanged(auth, async (user) => {
     if (appEl) appEl.style.display = 'flex';
     if (deniedEl) deniedEl.style.display = 'none';
 
-    // ===== VRAI PSEUDO / EMAIL / TÊTE DU SKIN =====
     const pseudo = adminCache.profile.pseudo || user.displayName || user.email.split('@')[0];
     const email = adminCache.profile.email || user.email;
 
@@ -79,12 +90,9 @@ onAuthStateChanged(auth, async (user) => {
         });
     }
 
-    // ===== MASQUER LES LIENS NON AUTORISÉS DANS LA SIDEBAR =====
-    const sidebarLinks = document.querySelectorAll('.sidebar-link');
-    sidebarLinks.forEach((link) => {
+    document.querySelectorAll('.sidebar-link').forEach((link) => {
         const href = link.getAttribute('href') || '';
         let allowed = true;
-
         if (href.includes('/admin/grade')) {
             allowed = isHighAdmin() || hasPermission('manage grades') || getCreatableServers().length > 0;
         } else if (href.includes('/admin/members')) {
@@ -98,21 +106,116 @@ onAuthStateChanged(auth, async (user) => {
         } else if (href.includes('/admin/azur')) {
             allowed = isHighAdmin() || hasPermission('view azur panel') || hasPermission('manage server');
         }
-
         link.style.display = allowed ? 'flex' : 'none';
     });
 
-    // Route selon la page
-    if (path.includes('/admin/azur/medias')) await initAzurMedias();
+    if (path.includes('/admin/azur/accueil')) await initAzurAccueil();
+    else if (path.includes('/admin/azur/medias')) await initAzurMedias();
     else if (path.includes('/admin/azur/requests')) await initAzurRequests();
     else await initAzurOverview();
 });
 
-async function initAzurOverview() {
-    // Stats API à brancher plus tard
+async function initAzurOverview() {}
+
+// ===== ACCUEIL AZUR =====
+async function initAzurAccueil() {
+    const descInput = document.getElementById('azurDescriptionInput');
+    const cardImgInput = document.getElementById('azurCardImageInput');
+    const cardImgFile = document.getElementById('azurCardImageFile');
+    const cardPreview = document.getElementById('azurCardImagePreview');
+    const bgImgInput = document.getElementById('azurBgImageInput');
+    const bgImgFile = document.getElementById('azurBgImageFile');
+    const bgPreview = document.getElementById('azurBgImagePreview');
+    const saveBtn = document.getElementById('saveAzurAccueilBtn');
+    const msg = document.getElementById('azurAccueilMsg');
+
+    const snap = await getDoc(doc(db, 'servers', 'azur'));
+    const data = snap.exists() ? snap.data() : {};
+
+    if (descInput) descInput.value = data.description || '';
+    if (cardImgInput) cardImgInput.value = data.cardImage || '';
+    if (bgImgInput) bgImgInput.value = data.backgroundImage || '';
+
+    if (cardPreview && data.cardImage) {
+        cardPreview.src = data.cardImage;
+        cardPreview.style.display = 'block';
+    }
+    if (bgPreview && data.backgroundImage) {
+        bgPreview.src = data.backgroundImage;
+        bgPreview.style.display = 'block';
+    }
+
+    cardImgInput?.addEventListener('input', () => {
+        if (cardImgInput.value.trim() && cardPreview) {
+            cardPreview.src = cardImgInput.value.trim();
+            cardPreview.style.display = 'block';
+        }
+    });
+
+    bgImgInput?.addEventListener('input', () => {
+        if (bgImgInput.value.trim() && bgPreview) {
+            bgPreview.src = bgImgInput.value.trim();
+            bgPreview.style.display = 'block';
+        }
+    });
+
+    cardImgFile?.addEventListener('change', async () => {
+        const file = cardImgFile.files[0];
+        if (!file) return;
+        try {
+            msg.textContent = 'Upload image du serveur...';
+            msg.style.color = '#64748b';
+            const url = await uploadToImgBB(file);
+            cardImgInput.value = url;
+            cardPreview.src = url;
+            cardPreview.style.display = 'block';
+            msg.textContent = 'Image du serveur uploadée.';
+            msg.style.color = '#16a34a';
+        } catch (err) {
+            console.error(err);
+            msg.textContent = 'Erreur upload image du serveur.';
+            msg.style.color = '#dc2626';
+        }
+    });
+
+    bgImgFile?.addEventListener('change', async () => {
+        const file = bgImgFile.files[0];
+        if (!file) return;
+        try {
+            msg.textContent = 'Upload image de fond...';
+            msg.style.color = '#64748b';
+            const url = await uploadToImgBB(file);
+            bgImgInput.value = url;
+            bgPreview.src = url;
+            bgPreview.style.display = 'block';
+            msg.textContent = 'Image de fond uploadée.';
+            msg.style.color = '#16a34a';
+        } catch (err) {
+            console.error(err);
+            msg.textContent = 'Erreur upload image de fond.';
+            msg.style.color = '#dc2626';
+        }
+    });
+
+    saveBtn?.addEventListener('click', async () => {
+        try {
+            await setDoc(doc(db, 'servers', 'azur'), {
+                description: descInput.value.trim(),
+                cardImage: cardImgInput.value.trim(),
+                backgroundImage: bgImgInput.value.trim()
+            }, { merge: true });
+            await logAction('server.accueil.update', 'Accueil Azur mis à jour');
+            msg.textContent = 'Enregistré !';
+            msg.style.color = '#16a34a';
+        } catch (err) {
+            console.error(err);
+            msg.textContent = 'Erreur lors de l’enregistrement.';
+            msg.style.color = '#dc2626';
+        }
+    });
 }
 
-// ===== MÉDIAS (CHAÎNES) & LIENS =====
+// ===== MÉDIAS & LIENS =====
 async function initAzurMedias() {
     if (!canManageAzurMedias()) return;
     const channelsList = document.getElementById('adminChannelsList');
@@ -192,7 +295,7 @@ async function initAzurMedias() {
         const data = await loadServerDoc();
         const channels = [...(data.channels || []), { type, name, url }];
         await setDoc(doc(db, 'servers', 'azur'), { channels }, { merge: true });
-        await logAction('server.channel.add', `Chaîne ajoutée : ${name} (${type})`);
+        await logAction('server.channel.add', `Chaîne ajoutée : ${name}`);
         msg.textContent = 'Chaîne ajoutée.';
         msg.style.color = '#16a34a';
         document.getElementById('channelNameInput').value = '';
@@ -244,13 +347,16 @@ async function initAzurRequests() {
                     const typesSnap = await getDocs(collection(db, 'servers', 'azur', 'requestCategories', c.id, 'types'));
                     const types = [];
                     typesSnap.forEach((t) => types.push({ id: t.id, ...t.data() }));
-
                     const div = document.createElement('div');
                     div.className = 'grade-row';
                     div.innerHTML = `
                         <div class="grade-meta"><strong>${c.name}</strong><span class="grade-sub">${types.map((t) => t.name).join(', ') || 'Aucun type'}</span></div>
                         <div class="grade-actions">
-                            ${canManageAzurRequestCategories() ? `<button class="grade-edit" data-add-type="${c.id}" type="button">+ Type</button><button class="grade-delete" data-del-cat="${c.id}" type="button">Supprimer</button>` : ''}
+                            ${
+                                canManageAzurRequestCategories()
+                                    ? `<button class="grade-edit" data-add-type="${c.id}" type="button">+ Type</button><button class="grade-delete" data-del-cat="${c.id}" type="button">Supprimer</button>`
+                                    : ''
+                            }
                         </div>`;
                     categoriesList.appendChild(div);
                 }
@@ -375,22 +481,18 @@ async function initAzurRequests() {
 
         document.getElementById('statusAccept')?.addEventListener('click', async () => {
             await updateDoc(doc(db, 'servers', 'azur', 'requests', reqId), { status: 'accepted' });
-            await logAction('server.request.status', `Demande ${reqId} acceptée`);
             await renderStaffChat(reqId);
         });
         document.getElementById('statusRefuse')?.addEventListener('click', async () => {
             await updateDoc(doc(db, 'servers', 'azur', 'requests', reqId), { status: 'refused' });
-            await logAction('server.request.status', `Demande ${reqId} refusée`);
             await renderStaffChat(reqId);
         });
         document.getElementById('statusPending')?.addEventListener('click', async () => {
             await updateDoc(doc(db, 'servers', 'azur', 'requests', reqId), { status: 'pending' });
-            await logAction('server.request.status', `Demande ${reqId} en attente`);
             await renderStaffChat(reqId);
         });
         document.getElementById('statusClosed')?.addEventListener('click', async () => {
             await updateDoc(doc(db, 'servers', 'azur', 'requests', reqId), { status: 'closed' });
-            await logAction('server.request.status', `Demande ${reqId} fermée`);
             await renderStaffChat(reqId);
         });
     }
