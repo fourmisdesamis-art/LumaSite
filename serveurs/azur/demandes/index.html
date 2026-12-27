@@ -21,8 +21,35 @@
     <div id="navbar-placeholder"></div>
 
     <main class="azur-page">
+        <section class="azur-banner" style="margin-bottom: 20px;">
+            <div class="azur-banner-overlay"></div>
+            <div class="azur-banner-content">
+                <div class="azur-breadcrumb">
+                    <a href="/">Accueil</a> › <a href="/serveurs/">Serveurs</a> › <a href="/serveurs/azur/">Azur</a> › <span>Demandes</span>
+                </div>
+                <div class="azur-title-row">
+                    <div class="azur-logo">
+                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Demandes Azur</h1>
+                        <span class="azur-java-badge">JAVA</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <nav class="azur-quickbar">
+            <a href="/serveurs/azur/" class="quick-item"><span class="quick-dot"></span> Azur</a>
+            <a href="/serveurs/azur/map/" class="quick-item">Carte interactive ›</a>
+            <a href="/serveurs/azur/wiki/" class="quick-item">Wiki</a>
+            <a href="/serveurs/azur/demandes/" class="quick-item active">Demandes</a>
+        </nav>
+
         <div class="azur-layout">
-            <!-- Sidebar serveur Azur identique -->
             <aside class="azur-side">
                 <div class="side-group">
                     <span class="side-title">Serveur Azur</span>
@@ -51,7 +78,6 @@
                 </div>
             </aside>
 
-            <!-- Contenu demandes -->
             <section class="azur-content">
                 <div class="demandes-header">
                     <span class="demandes-kicker">NOUVELLE DEMANDE SUR AZUR</span>
@@ -59,7 +85,6 @@
                     <p>Choisis le type de demande : elle part directement à la bonne équipe d’Azur.</p>
                 </div>
 
-                <!-- Mes demandes -->
                 <div class="my-requests-box">
                     <div class="my-requests-head">
                         <h2>Mes demandes</h2>
@@ -90,7 +115,8 @@
         </div>
     </main>
 
-    <script type="module" src="/assets/js/navbar.js?v=12"></script>
-    <script type="module" src="/assets/js/serveur-azur-demandes.js?v=3"></script>
+    <script type="module" src="/assets/js/azur-bg.js"></script>
+    <script type="module" src="/assets/js/navbar.js"></script>
+    <script type="module" src="/assets/js/serveur-azur-demandes.js"></script>
 </body>
 </html>
