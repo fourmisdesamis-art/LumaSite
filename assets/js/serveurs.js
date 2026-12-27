@@ -16,18 +16,20 @@ async function renderServers() {
 
     grid.innerHTML = SERVERS.map((s) => {
         const bgImage = s.id === 'azur' && azurData.cardImage ? azurData.cardImage : null;
-        const bannerStyle = bgImage
-            ? `background-image:url('${bgImage}');background-size:cover;background-position:center;`
-            : '';
 
-        return `
-        <a class="server-card" href="/serveurs/${s.id}/" style="text-decoration:none;color:inherit;display:block;">
-            <div class="server-banner" style="${bannerStyle}">
-                <span class="server-edition">${s.edition}</span>
+        const bannerContent = bgImage
+            ? `<img src="${bgImage}" alt="${s.name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">`
+            : `
                 <div class="server-banner-content">
                     <div class="server-banner-title">${s.name}</div>
                     <div class="server-banner-sub">${s.sub}</div>
-                </div>
+                </div>`;
+
+        return `
+        <a class="server-card" href="/serveurs/${s.id}/" style="text-decoration:none;color:inherit;display:block;">
+            <div class="server-banner">
+                <span class="server-edition">${s.edition}</span>
+                ${bannerContent}
             </div>
             <div class="server-card-body">
                 <div class="server-top-row">
