@@ -22,13 +22,6 @@ async function loadServerAzur() {
         if (snap.exists()) data = { ...data, ...snap.data() };
     } catch {}
 
-    if (data.backgroundImage) {
-        document.body.style.backgroundImage = `linear-gradient(rgba(248,249,255,0.72), rgba(248,249,255,0.86)), url('${data.backgroundImage}')`;
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
-    }
-
     if (aboutTitle) aboutTitle.textContent = data.aboutTitle || 'À propos du serveur';
     if (aboutDesc) aboutDesc.textContent = data.description || '';
 
@@ -47,7 +40,7 @@ async function loadServerAzur() {
     if (mediaEl) {
         const channels = data.channels || [];
         if (!channels.length) {
-            mediaEl.innerHTML = '<p class="azur-empty">Aucune chaîne configurée. Ajoutez YouTube, TikTok, Instagram etc. dans le panel admin.</p>';
+            mediaEl.innerHTML = '<p class="azur-empty">Aucune chaîne configurée. Ajoute YouTube, TikTok, Instagram etc. dans le panel admin.</p>';
         } else {
             mediaEl.innerHTML = channels
                 .map(
