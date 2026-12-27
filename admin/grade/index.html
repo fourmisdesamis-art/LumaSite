@@ -9,15 +9,19 @@
     <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-body">
+
     <div id="accessDenied" class="admin-403" style="display:none;">
         <div class="admin-403-icon">!</div><span class="admin-403-kicker">403 · ACCÈS REFUSÉ</span>
         <h1>Accès refusé.</h1><p>Permission requise.</p>
         <code>Code technique : admin-page-dashboard</code>
         <div class="admin-403-actions"><button class="btn-outline" id="backBtn" type="button">← Page précédente</button><a href="/" class="btn-dark-solid">Retour à l'accueil</a></div>
     </div>
+
     <div id="adminApp" class="admin-shell" style="display:none;">
         <aside class="admin-sidebar">
-            <div class="sidebar-top"><a href="/" class="sidebar-brand"><img src="/assets/img/logoluma.png" alt="Lumalia"><div><strong>Lumalia</strong><span>Admin Panel</span></div></a></div>
+            <div class="sidebar-top">
+                <a href="/" class="sidebar-brand"><img src="/assets/img/logoluma.png" alt="Lumalia"><div><strong>Lumalia</strong><span>Admin Panel</span></div></a>
+            </div>
             <nav class="sidebar-nav">
                 <span class="sidebar-section">PRINCIPAL</span>
                 <a class="sidebar-link" href="/admin/">Accueil</a>
@@ -26,12 +30,17 @@
                 <a class="sidebar-link" href="/admin/members/">Membres</a>
                 <a class="sidebar-link" href="/admin/articles/">Articles</a>
                 <a class="sidebar-link" href="/admin/logs/">Logs</a>
-                <a class="sidebar-link" href="/admin/azur/">Serveurs</a>
+                <span class="sidebar-section" style="margin-top:14px;">SERVEURS</span>
+                <a class="sidebar-link" href="/admin/azur/">Azur</a>
             </nav>
             <div class="sidebar-bottom"><a href="/" class="sidebar-back">Retour au site</a><div class="sidebar-user"><div class="sidebar-avatar" id="sidebarAvatar">A</div><div class="sidebar-user-info"><strong id="sidebarPseudo">Admin</strong><span id="sidebarEmail">admin@lumalia.fr</span></div></div></div>
         </aside>
+
         <div class="admin-main">
-            <header class="admin-topbar"><div class="topbar-search"><input type="text" id="globalSearch" placeholder="Rechercher un joueur..."></div><div class="topbar-right"><div class="topbar-profile"><span class="topbar-avatar" id="topbarAvatar">A</span><span id="topbarPseudo">Admin</span></div></div></header>
+            <header class="admin-topbar">
+                <div class="topbar-search"><input type="text" id="globalSearch" placeholder="Rechercher un joueur..."></div>
+                <div class="topbar-right"><div class="topbar-profile"><span class="topbar-avatar" id="topbarAvatar">A</span><span id="topbarPseudo">Admin</span></div></div>
+            </header>
             <main class="admin-content-area">
                 <section class="admin-section active" id="section-grades">
                     <div class="section-heading"><span class="kicker">GESTION DES GRADES</span><h2>Grades</h2><p>Crée, modifie, déplace ou supprime des grades.</p></div>
@@ -41,8 +50,14 @@
                             <input type="hidden" id="editGradeId" value="">
                             <div class="form-col">
                                 <input type="text" id="gradeNameInput" placeholder="Nom du grade">
-                                <select id="gradeCategoryInput"><option value="Staffs Serveurs">Staffs Serveurs</option><option value="Haute Administration">Haute Administration</option></select>
-                                <div class="form-col" id="serverField"><label>Serveur</label><select id="gradeServerInput"><option value="azur">Azur</option></select></div>
+                                <select id="gradeCategoryInput">
+                                    <option value="Staffs Serveurs">Staffs Serveurs</option>
+                                    <option value="Haute Administration">Haute Administration</option>
+                                </select>
+                                <div class="form-col" id="serverField">
+                                    <label style="font-size:0.78rem;font-weight:800;color:#334155;">Serveur</label>
+                                    <select id="gradeServerInput"><option value="azur">Azur</option></select>
+                                </div>
                                 <div class="color-palette" id="colorPalette">
                                     <button type="button" class="color-dot" data-color="#2563eb" style="background:#2563eb"></button>
                                     <button type="button" class="color-dot" data-color="#16a34a" style="background:#16a34a"></button>
@@ -69,16 +84,23 @@
                                     <label><input type="checkbox" value="reply azur requests"> Répondre aux demandes Azur</label>
                                     <label><input type="checkbox" value="manage azur requests"> Gérer les catégories de demandes Azur</label>
                                 </div>
-                                <div class="form-actions"><button class="btn-blue-solid" id="createGradeBtn" type="button">Créer</button><button class="btn-outline" id="cancelEditGradeBtn" type="button" style="display:none;">Annuler</button></div>
+                                <div class="form-actions">
+                                    <button class="btn-blue-solid" id="createGradeBtn" type="button">Créer</button>
+                                    <button class="btn-outline" id="cancelEditGradeBtn" type="button" style="display:none;">Annuler</button>
+                                </div>
                                 <p class="save-msg" id="gradeMsg"></p>
                             </div>
                         </div>
-                        <div class="admin-card"><h3>Grades existants</h3><div class="grades-list" id="gradesList"><p class="admin-empty">Chargement...</p></div></div>
+                        <div class="admin-card">
+                            <h3>Grades existants</h3>
+                            <div class="grades-list" id="gradesList"><p class="admin-empty">Chargement...</p></div>
+                        </div>
                     </div>
                 </section>
             </main>
         </div>
     </div>
-    <script type="module" src="/assets/js/admin.js?v=17"></script>
+
+    <script type="module" src="/assets/js/admin.js?v=18"></script>
 </body>
 </html>
