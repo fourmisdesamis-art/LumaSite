@@ -31,7 +31,7 @@ const deniedEl = document.getElementById('accessDenied');
 const appEl = document.getElementById('adminApp');
 const path = window.location.pathname;
 
-const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310";
+const IMGBB_API_KEY = "TON_API_KEY_IMGBB";
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
@@ -115,7 +115,24 @@ onAuthStateChanged(auth, async (user) => {
     else await initAzurOverview();
 });
 
-async function initAzurOverview() {}
+// ===== OVERVIEW =====
+async function initAzurOverview() {
+    try {
+        const snap = await getDoc(doc(db, 'servers', 'azur'));
+        if (!snap.exists()) return;
+        const stats = snap.data().stats || {};
+        const setText = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val ?? '—';
+        };
+        setText('statOnline', stats.playersOnline ?? '—');
+        setText('statPays', stats.pays ?? '—');
+        setText('statGuerres', stats.guerres ?? '—');
+        setText('statAlliances', stats.alliances ?? '—');
+    } catch (e) {
+        console.warn('Stats admin non chargées:', e);
+    }
+}
 
 // ===== ACCUEIL AZUR =====
 async function initAzurAccueil() {
@@ -151,7 +168,6 @@ async function initAzurAccueil() {
             cardPreview.style.display = 'block';
         }
     });
-
     bgImgInput?.addEventListener('input', () => {
         if (bgImgInput.value.trim() && bgPreview) {
             bgPreview.src = bgImgInput.value.trim();
@@ -234,15 +250,11 @@ async function initAzurMedias() {
         if (channelsList) {
             channelsList.innerHTML = !channels.length
                 ? '<p class="admin-empty">Aucune chaîne enregistrée.</p>'
-                : channels
-                      .map(
-                          (c, i) => `
+                : channels.map((c, i) => `
                     <div class="grade-row">
                         <div class="grade-meta"><strong>${c.name || c.type}</strong><span class="grade-sub">${c.type} · ${c.url}</span></div>
                         <div class="grade-actions"><button class="grade-delete" data-channel-del="${i}" type="button">Supprimer</button></div>
-                    </div>`
-                      )
-                      .join('');
+                    </div>`).join('');
 
             channelsList.querySelectorAll('[data-channel-del]').forEach((btn) => {
                 btn.addEventListener('click', async () => {
@@ -259,15 +271,11 @@ async function initAzurMedias() {
         if (linkList) {
             linkList.innerHTML = !links.length
                 ? '<p class="admin-empty">Aucun lien enregistré.</p>'
-                : links
-                      .map(
-                          (l, i) => `
+                : links.map((l, i) => `
                     <div class="grade-row">
                         <div class="grade-meta"><strong>${l.label}</strong><span class="grade-sub">${l.url}</span></div>
                         <div class="grade-actions"><button class="grade-delete" data-link-del="${i}" type="button">Supprimer</button></div>
-                    </div>`
-                      )
-                      .join('');
+                    </div>`).join('');
 
             linkList.querySelectorAll('[data-link-del]').forEach((btn) => {
                 btn.addEventListener('click', async () => {
@@ -287,17 +295,12 @@ async function initAzurMedias() {
         const name = document.getElementById('channelNameInput').value.trim();
         const url = document.getElementById('channelUrlInput').value.trim();
         const msg = document.getElementById('channelMsg');
-        if (!name || !url) {
-            msg.textContent = 'Nom et URL requis.';
-            msg.style.color = '#dc2626';
-            return;
-        }
+        if (!name || !url) { msg.textContent = 'Nom et URL requis.'; msg.style.color = '#dc2626'; return; }
         const data = await loadServerDoc();
         const channels = [...(data.channels || []), { type, name, url }];
         await setDoc(doc(db, 'servers', 'azur'), { channels }, { merge: true });
         await logAction('server.channel.add', `Chaîne ajoutée : ${name}`);
-        msg.textContent = 'Chaîne ajoutée.';
-        msg.style.color = '#16a34a';
+        msg.textContent = 'Chaîne ajoutée.'; msg.style.color = '#16a34a';
         document.getElementById('channelNameInput').value = '';
         document.getElementById('channelUrlInput').value = '';
         await render();
@@ -307,17 +310,12 @@ async function initAzurMedias() {
         const label = document.getElementById('linkLabelInput').value.trim();
         const url = document.getElementById('linkUrlInput').value.trim();
         const msg = document.getElementById('linkMsg');
-        if (!label || !url) {
-            msg.textContent = 'Titre et URL requis.';
-            msg.style.color = '#dc2626';
-            return;
-        }
+        if (!label || !url) { msg.textContent = 'Titre et URL requis.'; msg.style.color = '#dc2626'; return; }
         const data = await loadServerDoc();
         const links = [...(data.links || []), { label, url }];
         await setDoc(doc(db, 'servers', 'azur'), { links }, { merge: true });
         await logAction('server.link.add', `Lien ajouté : ${label}`);
-        msg.textContent = 'Lien ajouté.';
-        msg.style.color = '#16a34a';
+        msg.textContent = 'Lien ajouté.'; msg.style.color = '#16a34a';
         document.getElementById('linkLabelInput').value = '';
         document.getElementById('linkUrlInput').value = '';
         await render();
@@ -352,11 +350,7 @@ async function initAzurRequests() {
                     div.innerHTML = `
                         <div class="grade-meta"><strong>${c.name}</strong><span class="grade-sub">${types.map((t) => t.name).join(', ') || 'Aucun type'}</span></div>
                         <div class="grade-actions">
-                            ${
-                                canManageAzurRequestCategories()
-                                    ? `<button class="grade-edit" data-add-type="${c.id}" type="button">+ Type</button><button class="grade-delete" data-del-cat="${c.id}" type="button">Supprimer</button>`
-                                    : ''
-                            }
+                            ${canManageAzurRequestCategories() ? `<button class="grade-edit" data-add-type="${c.id}" type="button">+ Type</button><button class="grade-delete" data-del-cat="${c.id}" type="button">Supprimer</button>` : ''}
                         </div>`;
                     categoriesList.appendChild(div);
                 }
@@ -417,10 +411,7 @@ async function initAzurRequests() {
         }
 
         const snap = await getDoc(doc(db, 'servers', 'azur', 'requests', reqId));
-        if (!snap.exists()) {
-            container.innerHTML = '<p class="admin-empty">Demande introuvable.</p>';
-            return;
-        }
+        if (!snap.exists()) { container.innerHTML = '<p class="admin-empty">Demande introuvable.</p>'; return; }
         const r = snap.data();
         const isClosed = r.status === 'accepted' || r.status === 'refused' || r.status === 'closed';
 
@@ -428,34 +419,22 @@ async function initAzurRequests() {
             <h3>Chat de la demande — ${r.pseudo || 'Joueur'}</h3>
             <p style="font-size:0.82rem;color:#64748b;margin-bottom:10px;">${r.typeName || ''} · ${r.categoryName || ''}</p>
             <div id="staffChatMessages" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-                ${(r.messages || [])
-                    .map(
-                        (m) => `
+                ${(r.messages || []).map((m) => `
                     <div style="padding:10px 12px;border-radius:10px;background:${m.from === 'staff' ? '#e0edff' : '#f8fbff'};border:1px solid #dbe3f0;font-size:0.86rem;">
                         <strong>${m.pseudo || (m.from === 'staff' ? 'Staff' : 'Joueur')} :</strong> ${m.text}
-                    </div>`
-                    )
-                    .join('')}
+                    </div>`).join('')}
             </div>
-            ${
-                !isClosed && canReplyAzurRequests()
-                    ? `
+            ${!isClosed && canReplyAzurRequests() ? `
             <div style="display:flex;gap:8px;margin-bottom:14px;">
                 <input type="text" id="staffReplyInput" placeholder="Répondre au joueur..." style="flex:1;height:38px;border-radius:10px;border:1px solid #dbe3f0;padding:0 12px;">
                 <button type="button" id="staffReplyBtn" class="btn-blue-solid">Envoyer</button>
-            </div>`
-                    : ''
-            }
+            </div>` : ''}
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                ${
-                    canReplyAzurRequests()
-                        ? `
+                ${canReplyAzurRequests() ? `
                 <button type="button" class="btn-blue-solid" id="statusAccept">Accepter</button>
                 <button type="button" class="btn-outline" id="statusRefuse">Refuser</button>
                 <button type="button" class="btn-outline" id="statusPending">En attente d’éléments</button>
-                <button type="button" class="btn-outline" id="statusClosed">Fermer la demande</button>`
-                        : ''
-                }
+                <button type="button" class="btn-outline" id="statusClosed">Fermer la demande</button>` : ''}
             </div>
         `;
 
@@ -463,18 +442,14 @@ async function initAzurRequests() {
             const input = document.getElementById('staffReplyInput');
             const text = input.value.trim();
             if (!text) return;
-            await setDoc(
-                doc(db, 'servers', 'azur', 'requests', reqId),
-                {
-                    messages: arrayUnion({
-                        from: 'staff',
-                        pseudo: adminCache.profile.pseudo || 'Staff',
-                        text,
-                        at: new Date().toISOString()
-                    })
-                },
-                { merge: true }
-            );
+            await setDoc(doc(db, 'servers', 'azur', 'requests', reqId), {
+                messages: arrayUnion({
+                    from: 'staff',
+                    pseudo: adminCache.profile.pseudo || 'Staff',
+                    text,
+                    at: new Date().toISOString()
+                })
+            }, { merge: true });
             input.value = '';
             await renderStaffChat(reqId);
         });
@@ -502,16 +477,11 @@ async function initAzurRequests() {
         const nameInput = document.getElementById('categoryNameInput');
         const msg = document.getElementById('categoryMsg');
         const name = nameInput.value.trim();
-        if (!name) {
-            msg.textContent = 'Nom requis.';
-            msg.style.color = '#dc2626';
-            return;
-        }
+        if (!name) { msg.textContent = 'Nom requis.'; msg.style.color = '#dc2626'; return; }
         const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         await setDoc(doc(db, 'servers', 'azur', 'requestCategories', id), { name });
         nameInput.value = '';
-        msg.textContent = 'Catégorie créée.';
-        msg.style.color = '#16a34a';
+        msg.textContent = 'Catégorie créée.'; msg.style.color = '#16a34a';
         await renderCategoriesAndRequests();
     });
 
