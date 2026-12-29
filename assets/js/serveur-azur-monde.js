@@ -3,10 +3,10 @@ import {
     doc,
     getDoc,
     collection,
-    getDocs,
     query,
     orderBy,
-    limit
+    limit,
+    getDocs
 } from '/assets/js/firebase-config.js';
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
@@ -19,6 +19,13 @@ const rangeButtons = document.querySelectorAll('#chartRanges button');
 
 let history = [];
 let currentRange = '24h';
+
+function toDate(val) {
+    if (!val) return null;
+    if (typeof val.toDate === 'function') return val.toDate();
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? null : d;
+}
 
 function getRangeMs(range) {
     switch (range) {
@@ -33,18 +40,19 @@ function getRangeMs(range) {
 function drawChart() {
     if (!chartCanvas) return;
     const ctx = chartCanvas.getContext('2d');
-    const w = chartCanvas.width = chartCanvas.clientWidth;
-    const h = chartCanvas.height = 260;
+    const w = (chartCanvas.width = chartCanvas.clientWidth || 600);
+    const h = (chartCanvas.height = 260);
 
     ctx.clearRect(0, 0, w, h);
 
     const now = Date.now();
     const minTime = now - getRangeMs(currentRange);
+
     const points = history
-        .filter((p) => new Date(p.at).getTime() >= minTime)
+        .filter((p) => p.date && p.date.getTime() >= minTime)
         .map((p) => ({
-            t: new Date(p.at).getTime(),
-            c: Number(p.count || 0)
+            t: p.date.getTime(),
+            c: p.count
         }))
         .sort((a, b) => a.t - b.t);
 
@@ -57,15 +65,18 @@ function drawChart() {
     }
 
     const maxC = Math.max(5, ...points.map((p) => p.c));
-    const padL = 40, padR = 16, padT = 18, padB = 30;
+    const padL = 40;
+    const padR = 16;
+    const padT = 18;
+    const padB = 30;
     const chartW = w - padL - padR;
     const chartH = h - padT - padB;
 
-    // Grille horizontale
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 1;
     ctx.font = '11px sans-serif';
     ctx.fillStyle = '#94a3b8';
+
     for (let i = 0; i <= 4; i++) {
         const y = padT + (chartH / 4) * i;
         ctx.beginPath();
@@ -76,7 +87,6 @@ function drawChart() {
         ctx.fillText(String(val), 8, y + 4);
     }
 
-    // Courbe
     ctx.strokeStyle = '#2563eb';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -88,14 +98,12 @@ function drawChart() {
     });
     ctx.stroke();
 
-    // Aire sous la courbe
     ctx.lineTo(padL + chartW, padT + chartH);
     ctx.lineTo(padL, padT + chartH);
     ctx.closePath();
     ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
     ctx.fill();
 
-    // Heures en bas
     const steps = 6;
     for (let i = 0; i <= steps; i++) {
         const t = points[0].t + ((points[points.length - 1].t - points[0].t) / steps) * i;
@@ -114,8 +122,11 @@ function drawChart() {
 
 async function loadOnlinePlayers(stats) {
     if (!onlineListEl) return;
-    const players = stats?.players || [];
-    if (onlineCountEl) onlineCountEl.textContent = `(${stats?.playersOnline ?? players.length})`;
+
+    const players = Array.isArray(stats?.players) ? stats.players : [];
+    const count = typeof stats?.playersOnline === 'number' ? stats.playersOnline : players.length;
+
+    if (onlineCountEl) onlineCountEl.textContent = `(${count})`;
 
     if (!players.length) {
         onlineListEl.innerHTML = '<p class="azur-empty">Aucun joueur connecté pour le moment.</p>';
@@ -154,23 +165,40 @@ async function loadMonde() {
             const data = snap.data();
             const stats = data.stats || {};
             await loadOnlinePlayers(stats);
-            if (updatedEl && stats.updatedAt) {
-                updatedEl.textContent = `Mis à jour il y a ${Math.max(1, Math.round((Date.now() - new Date(stats.updatedAt).getTime()) / 60000))} min`;
+
+            const updatedDate = toDate(stats.updatedAt);
+            if (updatedEl && updatedDate) {
+                const diffMin = Math.max(1, Math.round((Date.now() - updatedDate.getTime()) / 60000));
+                updatedEl.textContent = `Mis à jour il y a ${diffMin} min`;
             }
         }
 
-        // Charge l'historique (sous-collection)
-        const histCol = collection(db, 'servers', 'azur', 'statsHistory');
-        const histSnap = await getDocs(histCol);
+        // Charge l'historique trié et limité
+        let histSnap;
+        try {
+            const histQuery = query(
+                collection(db, 'servers', 'azur', 'statsHistory'),
+                orderBy('at', 'asc'),
+                limit(500)
+            );
+            histSnap = await getDocs(histQuery);
+        } catch (e) {
+            // Fallback si orderBy pose souci
+            histSnap = await getDocs(collection(db, 'servers', 'azur', 'statsHistory'));
+        }
+
         history = [];
         histSnap.forEach((d) => {
             const h = d.data();
+            const date = toDate(h.at || h.updatedAt || h.createdAt);
             history.push({
-                at: h.at || h.updatedAt || new Date().toISOString(),
-                count: h.count || 0
+                date,
+                count: Number(h.count || 0)
             });
         });
-        history.sort((a, b) => new Date(a.at) - new Date(b.at));
+
+        history = history.filter((h) => h.date);
+        history.sort((a, b) => a.date - b.date);
         drawChart();
     } catch (err) {
         console.error('Erreur chargement monde Azur:', err);
