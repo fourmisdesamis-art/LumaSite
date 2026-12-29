@@ -1,3 +1,6 @@
+import { db, doc, getDoc } from '/assets/js/firebase-config.js';
+
+// ===== BASCULE FR / EN =====
 const langBtn = document.getElementById('langBtn');
 if (langBtn) {
     langBtn.addEventListener('click', () => {
@@ -13,6 +16,7 @@ if (langBtn) {
     });
 }
 
+// ===== BOUTON THÈME =====
 const themeBtn = document.getElementById('themeBtn');
 if (themeBtn) {
     themeBtn.addEventListener('click', () => {
@@ -23,3 +27,27 @@ if (themeBtn) {
         }, 200);
     });
 }
+
+// ===== STATS PAGE D'ACCUEIL (JOUEURS CONNECTÉS) =====
+async function loadHomeStats() {
+    try {
+        const snap = await getDoc(doc(db, 'servers', 'azur'));
+        if (!snap.exists()) return;
+
+        const stats = snap.data().stats || {};
+        const playersOnline =
+            typeof stats.playersOnline === 'number'
+                ? stats.playersOnline
+                : (stats.players?.length || 0);
+
+        // Le premier .stat-value de la page d'accueil correspond à "Joueurs connectés"
+        const statValues = document.querySelectorAll('.stat-value');
+        if (statValues.length >= 1) {
+            statValues[0].textContent = playersOnline;
+        }
+    } catch (e) {
+        console.warn('Stats page accueil non chargées:', e);
+    }
+}
+
+loadHomeStats();
