@@ -34,19 +34,23 @@ async function loadHomeStats() {
         const snap = await getDoc(doc(db, 'servers', 'azur'));
         if (!snap.exists()) return;
 
-        const stats = snap.data().stats || {};
+        const data = snap.data();
+        const stats = data.stats || {};
+
         const playersOnline =
             typeof stats.playersOnline === 'number'
                 ? stats.playersOnline
-                : (stats.players?.length || 0);
+                : Array.isArray(stats.players)
+                ? stats.players.length
+                : 0;
 
-        // Le premier .stat-value de la page d'accueil correspond à "Joueurs connectés"
+        // Met à jour le premier compteur de la page d'accueil (Joueurs connectés)
         const statValues = document.querySelectorAll('.stat-value');
         if (statValues.length >= 1) {
             statValues[0].textContent = playersOnline;
         }
-    } catch (e) {
-        console.warn('Stats page accueil non chargées:', e);
+    } catch (err) {
+        console.warn('Impossible de charger les stats de la page d’accueil :', err);
     }
 }
 
