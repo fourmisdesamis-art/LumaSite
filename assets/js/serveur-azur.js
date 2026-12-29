@@ -10,14 +10,14 @@ async function loadServerAzur() {
     let data = {
         name: 'Azur',
         aboutTitle: 'À propos du serveur',
-        description:
-            'Bienvenue sur Azur, le serveur principal de Lumalia. Construis ton territoire et participe aux événements.',
-        links: [{ label: 'Discord', url: 'https://discord.gg/' }],
+        description: 'Bienvenue sur Azur, le serveur principal de Lumalia.',
+        links: [],
         stats: {
             playersOnline: 0,
             pays: 0,
             guerres: 0,
-            alliances: 0
+            alliances: 0,
+            tps: 20
         },
         channels: []
     };
@@ -25,7 +25,9 @@ async function loadServerAzur() {
     try {
         const snap = await getDoc(doc(db, 'servers', 'azur'));
         if (snap.exists()) data = { ...data, ...snap.data() };
-    } catch {}
+    } catch (e) {
+        console.warn('Erreur chargement Azur:', e);
+    }
 
     if (aboutTitle) aboutTitle.textContent = data.aboutTitle || 'À propos du serveur';
     if (aboutDesc) aboutDesc.textContent = data.description || '';
@@ -40,22 +42,21 @@ async function loadServerAzur() {
 
     if (statsEl) {
         const s = data.stats || {};
-        const players = s.players || [];
         statsEl.innerHTML = `
             <div class="azur-stat-card">
-                <span class="azur-stat-value">${s.playersOnline ?? players.length}</span>
+                <span class="azur-stat-value">${s.playersOnline ?? 0}</span>
                 <span class="azur-stat-label">Joueurs en ligne</span>
             </div>
             <div class="azur-stat-card">
-                <span class="azur-stat-value">${s.pays ?? '—'}</span>
+                <span class="azur-stat-value">${s.pays ?? 0}</span>
                 <span class="azur-stat-label">Pays</span>
             </div>
             <div class="azur-stat-card">
-                <span class="azur-stat-value">${s.guerres ?? '—'}</span>
+                <span class="azur-stat-value">${s.guerres ?? 0}</span>
                 <span class="azur-stat-label">Guerres</span>
             </div>
             <div class="azur-stat-card">
-                <span class="azur-stat-value">${s.alliances ?? '—'}</span>
+                <span class="azur-stat-value">${s.alliances ?? 0}</span>
                 <span class="azur-stat-label">Alliances</span>
             </div>
         `;
@@ -64,7 +65,7 @@ async function loadServerAzur() {
     if (mediaEl) {
         const channels = data.channels || [];
         if (!channels.length) {
-            mediaEl.innerHTML = '<p class="azur-empty">Aucune chaîne configurée. Ajoute YouTube, TikTok, Instagram etc. dans le panel admin.</p>';
+            mediaEl.innerHTML = '<p class="azur-empty">Aucune chaîne configurée.</p>';
         } else {
             mediaEl.innerHTML = channels
                 .map(
