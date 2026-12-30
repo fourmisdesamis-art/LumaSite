@@ -350,3 +350,12 @@
 .server-edition {
     z-index: 2;
 }
+
+.server-status-pill.offline {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.server-status-pill.offline .server-status-dot {
+    background: #dc2626;
+}
