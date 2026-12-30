@@ -1,21 +1,43 @@
 import { db, doc, getDoc } from '/assets/js/firebase-config.js';
 
 const SERVERS = [
-    { id: 'azur', name: 'Azur', sub: 'Lumalia', edition: 'JAVA', online: true, players: 0 }
+    {
+        id: 'azur',
+        name: 'Azur',
+        sub: 'Lumalia',
+        edition: 'JAVA'
+    }
 ];
+
+function isServerOnline(stats) {
+    if (!stats || !stats.updatedAt) return false;
+    const updated = typeof stats.updatedAt.toDate === 'function'
+        ? stats.updatedAt.toDate()
+        : new Date(stats.updatedAt);
+    if (isNaN(updated.getTime())) return false;
+    const diffMs = Date.now() - updated.getTime();
+    return diffMs < 5 * 60 * 1000; // en ligne si ping < 5 min
+}
 
 async function renderServers() {
     const grid = document.getElementById('serverGrid');
     if (!grid) return;
 
-    let azurData = {};
-    try {
-        const snap = await getDoc(doc(db, 'servers', 'azur'));
-        if (snap.exists()) azurData = snap.data();
-    } catch {}
+    for (const s of SERVERS) {
+        let azurData = {};
+        try {
+            const snap = await getDoc(doc(db, 'servers', 'azur'));
+            if (snap.exists()) azurData = snap.data();
+        } catch {}
 
-    grid.innerHTML = SERVERS.map((s) => {
-        const bgImage = s.id === 'azur' && azurData.cardImage ? azurData.cardImage : null;
+        const stats = azurData.stats || {};
+        const online = isServerOnline(stats);
+        const playersOnline =
+            typeof stats.playersOnline === 'number'
+                ? stats.playersOnline
+                : (Array.isArray(stats.players) ? stats.players.length : 0);
+
+        const bgImage = azurData.cardImage || null;
 
         const bannerContent = bgImage
             ? `<img src="${bgImage}" alt="${s.name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">`
@@ -25,7 +47,7 @@ async function renderServers() {
                     <div class="server-banner-sub">${s.sub}</div>
                 </div>`;
 
-        return `
+        const cardHtml = `
         <a class="server-card" href="/serveurs/${s.id}/" style="text-decoration:none;color:inherit;display:block;">
             <div class="server-banner">
                 <span class="server-edition">${s.edition}</span>
@@ -38,16 +60,18 @@ async function renderServers() {
                 </div>
                 <div class="server-info-row">
                     <span class="server-info-left">
-                        ${s.players} joueur${s.players > 1 ? 's' : ''} en ligne
+                        ${playersOnline} joueur${playersOnline > 1 ? 's' : ''} en ligne
                     </span>
-                    <span class="server-status-pill">
+                    <span class="server-status-pill ${online ? '' : 'offline'}">
                         <span class="server-status-dot"></span>
-                        ${s.online ? 'En ligne' : 'Hors ligne'}
+                        ${online ? 'En ligne' : 'Hors ligne'}
                     </span>
                 </div>
             </div>
         </a>`;
-    }).join('');
+
+        grid.insertAdjacentHTML('beforeend', cardHtml);
+    }
 }
 
 renderServers();
